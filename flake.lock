@@ -180,11 +180,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795805079,
-        "narHash": "sha256-5go+432NiVxhnF2c2n5lsr51S+cOzF613fOvgcMuE8k=",
+        "lastModified": 1795925550,
+        "narHash": "sha256-HuGV70WA4qRgYKNlmjNeDQYPvlU4vwjnGA768Vi/b/A=",
         "ref": "refs/heads/main",
-        "rev": "97eafff4a4575d771fa1f186c0ac058187573158",
-        "revCount": 1419,
+        "rev": "7c14ae4affa1ac994ddca2a468b91c7bc523b030",
+        "revCount": 1455,
         "type": "git",
         "url": "https://github.com/joonhoekim/subline"
       },

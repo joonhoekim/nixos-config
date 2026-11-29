@@ -21,7 +21,7 @@ wayvnc 로 바꾸고 RustDesk 를 걷어낼 수 있다. 그러면 root 서비스
 |---|---|---|
 | `tailscaled`, `tailscale` CLI, 41641/udp | `modules/nixos/tailscale.nix` | nix (모든 NixOS 호스트) |
 | tailnet 로그인 상태 | 각 기계의 `/var/lib/tailscale` | **손으로**, 기계마다 한 번 |
-| RustDesk·Remmina 앱 | `modules/nixos/gui-apps.nix` 의 `rustdesk`, `remmina` | nix (`local.guiApps` 에 있는 호스트) |
+| RustDesk·Remmina 앱 | `modules/nixos/gui-apps.nix` 의 `remote` 묶음 | nix (`local.guiApps` 에 `remote` 가 있는 호스트) |
 | Mac 의 RustDesk | `modules/darwin/casks.nix` 의 `rustdesk` | nix (`local.casks` 에 있는 Mac) |
 | 제어받는 쪽 서비스, tailscale0 의 21118/tcp | `modules/nixos/rustdesk.nix` | nix (위와 같은 호스트) |
 | RustDesk ID·비밀번호·설정 | `~/.config/rustdesk`, `/root/.config/rustdesk` | 앱에서 |

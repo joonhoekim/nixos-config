@@ -1,7 +1,7 @@
 { config, lib, pkgs, ... }:
 
 # RustDesk 로 이 기계가 원격 제어를 받는 쪽: root 서비스와 tailnet 직접 접속 포트. 앱 자체는 gui-apps.nix 가 깔고,
-# 여기는 그 목록(local.guiApps)에 "rustdesk" 가 있을 때 따라 켜진다. 쓰는 법과 세션별로 되는 것: docs/tailscale.md
+# 여기는 그 목록(묶음을 푼 local.guiAppNames)에 "rustdesk" 가 있을 때 따라 켜진다. 쓰는 법과 세션별로 되는 것: docs/tailscale.md
 let
   # gui-apps.nix 의 rustdesk 와 같은 것. 다르면 앱과 서비스가 띄우는 --server 의 버전이 어긋난다.
   pkg = pkgs.rustdesk-flutter;
@@ -9,7 +9,7 @@ in
 {
   options.local.rustdesk.enable = lib.mkOption {
     type = lib.types.bool;
-    default = lib.elem "rustdesk" config.local.guiApps;
+    default = lib.elem "rustdesk" config.local.guiAppNames;
     description = "이 기계를 RustDesk 로 원격에서 제어받게 하는 서비스와 tailnet 포트.";
   };
 

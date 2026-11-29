@@ -21,7 +21,7 @@ repo = os.environ.get("NIXOS_CONFIG_REPO") or subprocess.run(
 if not repo or not os.path.exists(os.path.join(repo, "flake.nix")):
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# NixOS 의 GUI 이름은 nixpkgs 속성 이름과 같게 지어 두었다(modules/nixos/gui-apps.nix). macOS 의 cask 는 nix 밖이라 잴 수 없다.
+# NixOS 의 GUI 이름은 nixpkgs 속성 이름과 같게 지어 두었다(modules/nixos/gui-apps.nix 의 local.guiAppBundles). macOS 의 cask 는 nix 밖이라 잴 수 없다.
 expr = f'''
 let
   flake = builtins.getFlake "{repo}";
@@ -29,10 +29,12 @@ let
   pkgs = c.pkgs;
   b = import "{repo}/modules/shared/packages.nix" {{ inherit pkgs; }};
   f = p: {{ name = p.pname or p.name; out = p.outPath; }};
-  gui = c.options.local.guiApps.default or [ ];
+  gui = c.config.local.guiAppBundles or {{ }};
 in {{
   bundles = builtins.mapAttrs (n: l: map f l) b;
-  gui = map (n: f pkgs.${{n}}) (gui ++ [ "vscode" "ghostty" ]);
+  gui = builtins.concatLists (builtins.attrValues (builtins.mapAttrs
+    (g: ns: map (n: f pkgs.${{n}} // {{ bundle = g; }}) ns)
+    (gui // {{ core = [ "vscode" "ghostty" ]; }})));
 }}'''
 r = subprocess.run(["nix", "eval", "--impure", "--json", "--expr", expr],
                    capture_output=True, text=True)
@@ -73,4 +75,4 @@ if d["gui"]:
     print("\nGUI 앱 (vscode · ghostty 는 core)")
     for p in sorted(d["gui"], key=lambda p: -mib(added([p]))):
         size = "크기 모름" if clo[p["out"]] is None else f"+{mib(added([p])):.0f} MiB"
-        print(f"  {p['name']:26s} {size}")
+        print(f"  {p['bundle']:8s} {p['name']:26s} {size}")

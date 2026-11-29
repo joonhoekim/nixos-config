@@ -190,7 +190,7 @@ NixOS 에는 이런 공용 층이 없다. 호스트마다 자기 hardware-config
 - 셸/git/vim 설정: `modules/shared/home-manager.nix`
 - 폰트: `modules/shared/fonts.nix` (각 호스트의 `fonts.packages`로 등록)
 - GUI 앱(cask): `modules/darwin/casks.nix` — `core` 는 모든 Mac, 나머지는 호스트의 `local.casks`
-- GUI 앱(NixOS): `modules/nixos/gui-apps.nix` — `core` 는 모든 NixOS 기계, 나머지는 호스트의 `local.guiApps`
+- GUI 앱(NixOS): `modules/nixos/gui-apps.nix` — `core` 는 모든 NixOS 기계, 나머지는 묶음(`pen`·`dev`·`remote` …)으로 나눠 호스트의 `local.guiApps` 로 고른다
 - 호스트별로 무엇을 고르고 있는지: `nix run .#inventory`, 무엇이 얼마나 무거운지: `nix run .#footprint -- <호스트>`
 - macOS 시스템 설정: `modules/darwin/defaults.nix`의 `system.defaults`
 - Dock 항목: `modules/darwin/dock/entries.nix`

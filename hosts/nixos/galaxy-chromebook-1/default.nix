@@ -14,17 +14,7 @@
   # 개발 묶음과 무거운 GUI 를 뺀다. 무게는 docs/packages/footprint.md, 지금 고른 것은
   # `nix run .#inventory`. containers 를 빼면 docker 데몬도 꺼진다(../common.nix).
   local.packages.bundles = [ "media" "mobile" ];
-  local.guiApps = [
-    "brave"
-    "google-chrome"
-    "firefox-devedition"
-    "onlyoffice-desktopeditors"
-    "dbeaver-bin"
-    "mpv"
-    "zathura"
-    "resources"
-    "snapshot"
-  ];
+  local.guiApps = [ "browser" "view" "device" "system" "office" "dev" ];
 
   # kanata 를 끈다. 접으면(SW_TABLET_MODE) libinput 이 내장 키보드를 끄는데, kanata 가 그 키보드를 grab 해
   # 가상 키보드로 다시 내면 억제 대상이 아니게 되어 등 뒤로 간 자판이 눌린다. 잃는 것은 없다: Caps 레이어는

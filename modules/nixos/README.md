@@ -8,7 +8,7 @@ NixOS 호스트에서만 쓰는 설정. 크로스 플랫폼 설정은 [`../share
 .
 ├── amd.nix              # AMD Ryzen/Radeon 공통 레이어 (AMD 호스트에서 import)
 ├── desktop.nix          # 세션 밖의 데스크톱 기반 (키링, 블루투스, upower, udisks2, avahi, gsettings 스키마)
-├── gui-apps.nix         # GUI 앱 (core 는 늘, 나머지는 호스트의 local.guiApps) 과 기본 앱(mime)
+├── gui-apps.nix         # GUI 앱 (core 는 늘, 나머지는 묶음으로 호스트의 local.guiApps) 과 기본 앱(mime)
 ├── home-manager.nix     # 유저 레벨 설정 (shared/home-manager.nix + GTK 테마 패키지 + mise 활성화)
 ├── intel.nix            # Intel CPU/iGPU 공통 레이어 (Intel 호스트에서 import)
 ├── kanata.nix           # kanata 키 리맵 (한/영, Caps Lock 홀드 레이어)

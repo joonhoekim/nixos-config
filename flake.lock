@@ -200,11 +200,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795087932,
-        "narHash": "sha256-eA675pSy6gouVpNsu63YNmW3U9s+8AjGc+ixS8Cs/4A=",
+        "lastModified": 1796031382,
+        "narHash": "sha256-tGL5eN8lecZbTSNLaL/e4houpMyGCiQLISqMTiyHlmk=",
         "ref": "refs/heads/main",
-        "rev": "25f6242f65e0be8713987e7aea70539984dc1a00",
-        "revCount": 242,
+        "rev": "43339f376ace26a8f2b0b83a9c24bc2053d24596",
+        "revCount": 303,
         "type": "git",
         "url": "https://github.com/joonhoekim/subline-terminal"
       },

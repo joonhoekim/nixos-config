@@ -240,6 +240,7 @@ nix run .#demo                # macOS 전용 — 창 관리자 실사용을 빈 
 nix run .#rice-colors         # macOS 전용 — 벽지에서 팔레트를 뽑아 밀어 넣는다
 nix run .#mac-signing-cert    # macOS 전용 — 코드 서명 신원 고정 (docs/03)
 nix run .#rift-grid           # macOS 전용 — rift 포크를 빌드해 ~/.local/bin 에 깔고 서명
+nix run .#miinii              # macOS 전용 — 메뉴 막대 시스템 표시·팬 제어 앱을 빌드해 ~/Applications 에 깔고 서명
 ```
 
 라이싱 계열(rice-term · rice-save · rice-restore)은 위 라이싱 절과

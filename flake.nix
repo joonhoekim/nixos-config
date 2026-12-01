@@ -138,7 +138,7 @@
       mkApps = system: nixpkgs.lib.genAttrs [
         "build" "build-switch" "rollback" "clean" "reclaim" "setup" "doctor"
         "ddc-probe" "inventory" "footprint"
-        "demo" "screencast" "mac-signing-cert" "rift-grid" "subline-terminal" "subline-update"
+        "demo" "screencast" "mac-signing-cert" "rift-grid" "subline-terminal" "miinii" "subline-update"
         "kanata"
       ] (name: mkApp name name system)
       // nixpkgs.lib.listToAttrs (map (n: {

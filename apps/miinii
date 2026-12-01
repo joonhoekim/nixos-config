@@ -1,0 +1,98 @@
+#!/bin/sh -e
+#
+# miinii(CPU·메모리·SSD·네트워크를 메뉴 막대의 작은 아이템 하나에 모으고 팬을 제어하는 앱)를 소스에서 빌드해 깐다. macOS 전용.
+#
+#   apps/miinii              빌드 → ~/Applications 에 깔기 → 서명 → 다시 띄우기
+#   apps/miinii --status     깔린 것과 소스의 커밋, 서명 요구사항, 팬 helper
+#   apps/miinii --auto       build-switch 가 매번 부르는 꼴. apps/rift-grid 와 같다
+#
+# 소스는 $MIINII_SRC(기본 ~/git/miinii, 없으면 공개 레포를 클론). 빌드와 설치는 그 레포의 scripts/install.sh 가 한다.
+# 로그인 실행은 앱이 스스로 등록하므로(메뉴의 Open at Login) modules/darwin/login-items.nix 에 넣지 않는다.
+# 팬 helper 는 root 로 돈다. 처음 까는 것은 사람이 메뉴에서 고르고, 여기서는 이미 깔린 것만 새 판으로 바꾼다.
+
+GREEN='\033[1;32m'; YELLOW='\033[1;33m'; RED='\033[1;31m'; DIM='\033[2m'; NC='\033[0m'
+
+if [ "$(uname -s)" != "Darwin" ]; then
+  printf "${RED}macOS 전용이다.${NC}\n"
+  exit 1
+fi
+
+SRC="${MIINII_SRC:-$HOME/git/miinii}"
+REPO="https://github.com/joonhoekim/miinii.git"
+APPS="$HOME/Applications"
+APP="$APPS/miinii.app"
+HELPER="/Library/PrivilegedHelperTools/io.github.joonhoekim.miinii-fand"
+# apps/mac-signing-cert 와 같은 이름을 쓴다. 신원을 따로 만들지 않는다.
+CN="${MAC_SIGN_ID:-$(id -un) local codesign}"
+# 마지막으로 깐 소스 커밋. --auto 가 "할 일 없음"을 가르는 기준이다.
+STAMP="$HOME/.local/bin/.miinii.commit"
+
+auto=""
+if [ "${1:-}" = "--auto" ]; then auto=1; fi
+
+if [ "${1:-}" = "--status" ]; then
+  if [ -d "$APP" ]; then
+    printf "깔린 것: ${GREEN}%s${NC} ${DIM}(%s)${NC}\n" "$(cat "$STAMP" 2>/dev/null || echo '커밋 모름')" "$APP"
+    codesign -d -r- "$APP" 2>&1 | sed -n 's/^#* *designated => /  요구사항 /p'
+  else
+    printf "깔린 것: ${YELLOW}없다${NC} (%s)\n" "$APP"
+  fi
+  if [ ! -e "$HELPER" ]; then
+    printf "helper:  없다 ${DIM}(메뉴의 Fans 에서 깐다)${NC}\n"
+  elif cmp -s "$HELPER" "$APP/Contents/Helpers/miinii-fand"; then
+    printf "helper:  ${GREEN}앱과 같은 판${NC}\n"
+  else
+    printf "helper:  ${YELLOW}앱과 다른 판${NC}\n"
+  fi
+  if [ -d "$SRC/.git" ]; then
+    printf "소스:    %s ${DIM}(%s)${NC}\n" "$(git -C "$SRC" log -1 --format='%H %s')" "$SRC"
+  else
+    printf "소스:    ${YELLOW}없다${NC} (%s)\n" "$SRC"
+  fi
+  exit 0
+fi
+
+# 개발 셸이 물려준 nix 의 SDK 에는 swift 가 없어, 남아 있으면 아래 검사가 없다고 본다.
+unset SDKROOT DEVELOPER_DIR
+if ! /usr/bin/xcrun --find swift >/dev/null 2>&1; then
+  if [ -n "$auto" ]; then
+    printf "${YELLOW}miinii: swift 가 없어 건너뛴다.${NC} xcode-select --install 뒤 build-switch 를 한 번 더.\n"
+    exit 0
+  fi
+  printf "${RED}swift 가 없다.${NC} xcode-select --install\n"
+  exit 1
+fi
+if ! security find-certificate -c "$CN" >/dev/null 2>&1; then
+  if [ -z "$auto" ]; then
+    printf "${RED}서명 신원이 없다 (%s).${NC} 먼저 apps/mac-signing-cert 를 돌려라.\n" "$CN"
+    exit 1
+  fi
+  printf "서명 신원이 없어서 만든다: %s\n" "$CN"
+  MAC_SIGN_ID="$CN" "$(dirname "$0")/mac-signing-cert"
+fi
+
+if [ ! -d "$SRC/.git" ]; then
+  printf "소스가 없어서 클론한다: %s\n" "$SRC"
+  git clone "$REPO" "$SRC"
+elif [ -z "$(git -C "$SRC" status --porcelain)" ] \
+  && [ "$(git -C "$SRC" branch --show-current)" = "main" ]; then
+  # 고치는 중인 트리(변경이 있거나 다른 브랜치)는 건드리지 않고 그대로 빌드한다.
+  git -C "$SRC" pull --ff-only --quiet \
+    || printf "${YELLOW}main 을 받아 오지 못했다. 지금 있는 것으로 빌드한다.${NC}\n"
+fi
+
+dirty="$(git -C "$SRC" status --porcelain)"
+head="$(git -C "$SRC" rev-parse HEAD)"
+if [ -n "$auto" ] && [ -z "$dirty" ] && [ -d "$APP" ] \
+  && [ "$(cat "$STAMP" 2>/dev/null)" = "$head" ]; then
+  printf "miinii: ${GREEN}최신${NC} ${DIM}(%s)${NC}\n" "$(git -C "$SRC" log -1 --format='%h %s')"
+  exit 0
+fi
+
+printf "빌드: %s\n" "$(git -C "$SRC" log -1 --format='%h %s')"
+set --
+if [ -e "$HELPER" ]; then set -- --helper; fi
+APPS="$APPS" MAC_SIGN_ID="$CN" "$SRC/scripts/install.sh" "$@"
+mkdir -p "$(dirname "$STAMP")"
+if [ -z "$dirty" ]; then echo "$head" > "$STAMP"; else rm -f "$STAMP"; fi
+codesign -d -r- "$APP" 2>&1 | sed -n 's/^#* *designated => /  요구사항 /p'

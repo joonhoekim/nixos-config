@@ -1,6 +1,6 @@
 #!/bin/sh -e
-# Build and activate this machine's configuration; on macOS then install rift-grid, subline-terminal
-# and kanata outside nix (each script's header says why). --host NAME: build-lib.sh.
+# Build and activate this machine's configuration; on macOS then install rift-grid, subline-terminal,
+# miinii and kanata outside nix (each script's header says why). --host NAME: build-lib.sh.
 # Don't run under sudo: it builds as your user and only activation escalates. Extra flags pass through.
 
 . "$(dirname "$0")/build-lib.sh"
@@ -19,6 +19,8 @@ if [ "$(uname)" = "Darwin" ]; then
     || printf "${YELLOW}rift-grid 를 깔지 못했다.${NC} nix run .#rift-grid 로 다시.\n"
   "$(dirname "$0")/subline-terminal" --auto \
     || printf "${YELLOW}subline-terminal 을 깔지 못했다.${NC} nix run .#subline-terminal 로 다시.\n"
+  "$(dirname "$0")/miinii" --auto \
+    || printf "${YELLOW}miinii 를 깔지 못했다.${NC} nix run .#miinii 로 다시.\n"
   "$(dirname "$0")/kanata" --auto \
     || printf "${YELLOW}kanata 를 깔지 못했다.${NC} nix run .#kanata 로 다시.\n"
   # 사람이 할 단계(드라이버 승인·TCC)가 남았을 때만 출력한다.

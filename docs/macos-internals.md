@@ -87,7 +87,7 @@ launchd 는 이 job 을 곧 끝난 것으로 본다. RunAtLoad 뿐이고 KeepAli
 
 ## rift-grid 로그인 에이전트와 "Displays have separate Spaces"
 
-타일링 WM 은 rift-grid 다 — rift 를 포크해 가상 워크스페이스를 3x3 격자로 배치한 것(https://github.com/joonhoekim/rift-grid).
+타일링 WM 은 rift-grid 다 — rift 를 포크해 가상 워크스페이스를 격자(`[settings.grid]` rows·columns)로 배치한 것(https://github.com/joonhoekim/rift-grid).
 nix 나 brew 가 아니라 apps/rift-grid 가 기계마다 빌드·서명해 `~/.local/bin` 에 둔다. TCC(macOS 의 개인정보 허가 DB)가
 손쉬운 사용·화면 기록 허가를 서명에 묶고, apps/mac-signing-cert 의 로컬 신원만 리빌드를 넘어 허가를 유지하기 때문이다
 ([03-operating-on-macos 의 rift-grid 항목](03-operating-on-macos.md#3-최초-셋업에서-겪는-함정들)).

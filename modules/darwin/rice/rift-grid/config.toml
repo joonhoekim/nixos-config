@@ -87,8 +87,8 @@ fade_enabled = true
 
 [settings.grid]
 # Every grid's cells, odd numbers up to 9, as subline's [grid]. Rows and columns take effect on a restart.
-rows = 3
-columns = 3
+rows = 5
+columns = 5
 # Each display starts where it was, not on grid 1's center ("default").
 start = "last"
 

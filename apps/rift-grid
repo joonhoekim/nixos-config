@@ -1,6 +1,6 @@
 #!/bin/sh -e
 #
-# rift-grid(rift 포크, 워크스페이스 3×3 격자)를 소스에서 빌드해 깐다. macOS 전용.
+# rift-grid(rift 포크, 워크스페이스를 격자로 배치)를 소스에서 빌드해 깐다. macOS 전용.
 #
 #   apps/rift-grid              빌드 → ~/.local/bin 에 깔기 → 서명 → rift-grid 다시 띄우기
 #   apps/rift-grid --status     깔린 것과 소스의 커밋, 서명 요구사항

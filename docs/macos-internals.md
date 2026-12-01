@@ -52,16 +52,13 @@ LaunchServices 는 콘텐츠 타입별로 해석 결과를 캐시한다. 아무�
 bash/ksh/tcsh 줄이 빠지면 그 타입은 VS Code 나 TextEdit 으로 간다. 지정하지 않은 Language 타입들(python, ruby, c, swift,
 make, markdown…)의 macOS 기본값은 Xcode 이고, .js 는 Chrome, .css 는 Firefox 로 가 있는 경우가 흔하다.
 
-## 로그인 항목 — Stats·LinearMouse 를 launchd 로 띄우는 이유
+## 로그인 항목 — LinearMouse 를 launchd 로 띄우는 이유
 
 launchd 는 macOS 의 서비스 관리자이고, 사용자별 LaunchAgent 는 로그인 때 도는 job 이다. 최근 macOS 에서는 앱 자체의
 "로그인 시 시작" 토글이 유지되지 않아서, GUI 앱의 로그인 항목은 `launchd.user.agents`(modules/darwin/login-items.nix)로
 선언한다. 앱이 그 호스트에 cask 로 선언되어 있을 때만 둔다(`hasCask`) — 앱 없이 `open -a` 를 남기면 로그인마다
 실패하고 apps/check/mac 이 그 job 의 last exit code 를 ✗ 로 보인다.
 
-- **Stats**(메뉴바 시스템 모니터): 로그인에 띄우되 손으로 끈 것은 존중한다(RunAtLoad 만, KeepAlive 없음). Stats 에도
-  "Start at login" 토글이 있지만 앱이 자기 설정에서 다시 쓰는 SMAppService 로그인 항목을 등록한다 — 이 레포가 선언적으로
-  들고 있으려는 바로 그런 상태다. launchd 로 띄우면 다른 GUI 앱과 모양이 같고 재설치에도 살아남는다.
 - **LinearMouse**: 트랙패드는 자연스러운 스크롤 그대로 두고 외장 마우스 휠만 뒤집는다. 읽는 설정은
   `~/.config/linearmouse/linearmouse.json`(시드는 modules/darwin/rice/default.nix, 근거는
   modules/darwin/rice/linearmouse/README.md). 첫 실행에서 입력 모니터링 권한을 한 번 묻는다. 거부하면 앱은 떠 있는 채로
@@ -69,7 +66,7 @@ launchd 는 macOS 의 서비스 관리자이고, 사용자별 LaunchAgent 는 �
 
 ### 왜 `open -a` 인가 (실측)
 
-번들 안의 Mach-O 를 직접 exec 하지 않고 `open -a` 를 거치는 것이 요점이다. LinearMouse(그리고 Stats)는 자기 "Start at
+번들 안의 Mach-O 를 직접 exec 하지 않고 `open -a` 를 거치는 것이 요점이다. LinearMouse 는 자기 "Start at
 login" 을 SMAppService 로그인 항목으로도 등록하고, 그게 켜져 있으면 부팅 때 두 군데서 발화한다.
 
 | 띄우는 방법 | 이미 떠 있을 때 |
@@ -78,7 +75,7 @@ login" 을 SMAppService 로그인 항목으로도 등록하고, 그게 켜져 �
 | `.../MacOS/Linear…` 직접 exec | 막지 않는다 — 두 번째 프로세스가 생긴다 |
 
 LinearMouse 두 인스턴스가 같은 스크롤 이벤트를 각각 뒤집으면 서로 상쇄되므로, 증상은 "상단바 아이콘이 둘"과 "휠 방향이
-안 바뀐다"로 같이 온다. 하나를 끄면 낫는다는 게 이 조합의 표식이다. Stats 는 메뉴바에 둘이 뜬다. 앱 안에서 막아 주는
+안 바뀐다"로 같이 온다. 하나를 끄면 낫는다는 게 이 조합의 표식이다. 앱 안에서 막아 주는
 것은 없고, 하나로 유지되는 것은 앱 자체 항목이 꺼져 있기 때문일 뿐이다 — `sudo sfltool dumpbtm` 이 두 항목의
 disposition 을 보여 준다.
 

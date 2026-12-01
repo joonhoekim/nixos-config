@@ -43,7 +43,7 @@ let
 
     office = { inherit onlyoffice-desktopeditors; };
 
-    # Linux 짝이 없는 cask(stats, iina)는 macOS 에만 있다.
+    # Linux 짝이 없는 cask(iina)는 macOS 에만 있다.
     dev = { inherit zed-editor dbeaver-bin redisinsight bruno; };
 
     remote = {

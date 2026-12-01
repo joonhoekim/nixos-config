@@ -25,14 +25,6 @@ in
         StandardErrorPath = "/tmp/rift-grid.log";
       };
     };
-    # Driven from launchd, not Stats' own SMAppService login item that the app rewrites from its prefs.
-    # `open -a` as with linearmouse below: if that in-app toggle is ever on, a direct exec gives two Stats
-    # (`sudo sfltool dumpbtm` prints both dispositions). 전체 그림: docs/macos-internals.md
-    stats = lib.mkIf (hasCask "stats") {
-      command = "/usr/bin/open -a /Applications/Stats.app";
-      serviceConfig.RunAtLoad = true;
-    };
-
     # 외장 마우스 휠만 뒤집는다(설정과 근거: modules/darwin/rice/linearmouse/README.md).
     # Mach-O 직접 exec 이 아니라 `open -a` 여야 앱 자체 로그인 항목과 겹쳐도 하나만 뜬다. 둘이 뜨면 서로
     # 상쇄해 "아이콘 둘 + 휠 방향 그대로"로 보인다. 전체 그림: docs/macos-internals.md

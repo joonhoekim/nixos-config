@@ -97,7 +97,7 @@ properties:
     #   settings: { id: Zen-Team.Zen-Browser, source: winget }
 
     # --- 유틸리티 ----------------------------------------------------------
-    # stats 대신
+    # miinii 대신
     # - resource: Microsoft.WinGet.DSC/WinGetPackage
     #   id: trafficmonitor
     #   directives: { description: TrafficMonitor }

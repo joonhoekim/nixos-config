@@ -211,7 +211,7 @@ LaunchAgent 가 crash-loop 을 돌거나, LaunchServices 가 옛 핸들러를 �
 - 한/영 전환(오른쪽 ⌘ → F18 → 입력 소스), Caps Lock 레이어 키 몇 개
 - rift-grid 키바인드로 창 이동·워크스페이스 전환
 - 외장 마우스 휠 방향(LinearMouse — 입력 모니터링 권한은 끊겨도 증상이 이것뿐이다)
-- Stats 메뉴바, 스크린샷 단축키, Touch ID sudo
+- miinii 메뉴바, 스크린샷 단축키, Touch ID sudo
 - System Settings > General > Login Items 에서 "백그라운드 허용"을 다시 묻는 항목
 
 ---

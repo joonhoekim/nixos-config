@@ -201,8 +201,8 @@ move2 = "Alt + Ctrl"
 # Center cell, where login starts — subline's Mod+H.
 "Alt + H" = "focus_default_cell"
 
-# Previous window wherever it is; again goes back — subline's Alt+Tab without its switcher row.
-"Alt + Tab" = "focus_recent_window"
+# The whole grid at a glance; again closes it. Cmd+Tab already goes back to the previous window.
+"Alt + Tab" = "overview_whole"
 
 # A grid comes back at the cell it was left on.
 "Alt + 1" = { grid = 1 }

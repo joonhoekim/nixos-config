@@ -261,11 +261,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795700608,
-        "narHash": "sha256-XHCTOIE4UaQHg36eQ6LNVBxeSO9C5JonjVYEvbVUwms=",
+        "lastModified": 1796213495,
+        "narHash": "sha256-Oo5gUGdgOriInOt+cdDaXYGj/1H0EPUNJGIZMMVyV2c=",
         "owner": "joonhoekim",
         "repo": "tb323fu-linux",
-        "rev": "c89c7517bf7cb5dc745b82365dada7bd0460e468",
+        "rev": "6016c0ac2b1a224f6db7f1dab7a13cb64ce510d0",
         "type": "github"
       },
       "original": {

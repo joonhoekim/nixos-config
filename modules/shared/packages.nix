@@ -196,10 +196,9 @@ with pkgs; {
     buf
     ghz
 
-    # No `minio`: nixpkgs marks it insecure, so it would mean permittedInsecurePackages system-wide.
+    # No `minio`/`minio-client`: both abandoned upstream; `aws s3` (cloud bundle) talks to seaweedfs.
     mailpit
     seaweedfs       # `weed`
-    minio-client    # `mc`
     process-compose # `-t=false` runs it headless
   ];
 

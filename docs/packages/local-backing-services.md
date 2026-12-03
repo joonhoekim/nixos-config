@@ -28,7 +28,7 @@
 |---|---|---|
 | `mailpit` | SMTP 수신함 + 웹 UI | 1025(SMTP) / 8025(UI) |
 | `seaweedfs` | S3 호환 객체 저장소 (`weed`) | 8333(S3) |
-| `minio-client` | S3 클라이언트 (`mc`) | — |
+| `awscli2` | S3 클라이언트 (`aws s3`, cloud 번들) | — |
 | `process-compose` | 프로세스 여러 개를 compose 문법으로 | 8080(UI) |
 | `pg_activity` | 살아 있는 postgres 관측 | — |
 | `sqlfluff` | SQL 린터·포매터 | — |
@@ -80,15 +80,16 @@ weed server -dir=/tmp/s3 -s3 -s3.port=8333
 
 설정 파일이 없다. 이게 minio 대신 이걸 쓰는 이유다 (아래 "왜 minio가 아닌가").
 
-`mc`로 붙인다.
+`aws`로 붙인다. 엔드포인트와 자격 증명은 환경 변수로 준다.
 
 ```sh
-mc alias set local http://localhost:8333 any any   # 기본 설정은 인증을 안 건다
-mc mb local/uploads
-mc cp ./photo.png local/uploads/
-mc ls local/uploads
-mc cat local/uploads/photo.png > out.png
-mc rm --recursive --force local/uploads
+export AWS_ENDPOINT_URL=http://localhost:8333
+export AWS_ACCESS_KEY_ID=any AWS_SECRET_ACCESS_KEY=any   # 서버는 인증을 안 걸지만 CLI 는 키가 없으면 서명을 못 해 멈춘다
+aws s3 mb s3://uploads
+aws s3 cp ./photo.png s3://uploads/
+aws s3 ls s3://uploads
+aws s3 cp s3://uploads/photo.png - > out.png
+aws s3 rb s3://uploads --force
 ```
 
 앱 SDK 쪽 설정에서 중요한 건 두 가지다.
@@ -102,11 +103,12 @@ S3_FORCE_PATH_STYLE=true      # 이것 없이는 bucket.localhost 로 붙으려 
 기본이 virtual-hosted 스타일이라 `http://uploads.localhost:8333`으로 요청을 보내고,
 그 호스트는 존재하지 않는다.
 
-같은 `mc`가 진짜 AWS S3에도 붙으므로, 로컬과 운영을 같은 명령으로 다룰 수 있다.
+`AWS_ENDPOINT_URL`과 가짜 키만 빼면 같은 명령이 진짜 AWS S3에 붙는다.
+로컬과 운영을 같은 명령으로 다룰 수 있다.
 
 ```sh
-mc alias set prod https://s3.ap-northeast-2.amazonaws.com "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY"
-mc ls prod/my-bucket
+unset AWS_ENDPOINT_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+aws s3 ls s3://my-bucket
 ```
 
 ### 왜 minio가 아닌가
@@ -225,14 +227,15 @@ lsof -i :8025
 **상태 디렉토리를 지정하지 않으면 현재 디렉토리에 쌓인다.** `weed`는 `-dir`을
 반드시 주고, 프로젝트 안이라면 `.gitignore`에 넣는다.
 
-**`mc`의 alias는 `~/.mc/`에 남는다.** 이 저장소가 선언하지 않는 가변 상태다.
-새 머신에서는 `mc alias set`부터 다시 해야 한다.
+**`AWS_ENDPOINT_URL`을 export 한 셸에서는 모든 `aws` 명령이 로컬로 간다.**
+운영 버킷을 보려다 빈 목록이 나오면 이 변수부터 확인한다.
 
 ---
 
 ## 안 넣은 것과 이유
 
 - **`minio`** — 위 "왜 minio가 아닌가" 참조. 업스트림 방기 + insecure 표시.
+- **`minio-client`(`mc`)** — 같은 이유로 nixpkgs 에서 빠졌다. `aws s3`가 대신한다.
 - **메시지 브로커 서버 (kafka·rabbitmq·nats-server)** — 설정이 프로젝트마다
   갈려서 compose 파일이 정본인 편이 낫다. **클라이언트**는
   [`backend-protocols.md`](backend-protocols.md)에 있다.

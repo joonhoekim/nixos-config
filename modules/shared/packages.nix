@@ -259,11 +259,15 @@ with pkgs; {
   # Split from core for size: pandoc ~230M. ocrmypdf gets the trimmed tesseract too — the stock one
   # references every language (~1G); aarch64-darwin closure 2794M → 1826M, at the cost of a local build (~80s).
   # `osd` is required: without it `--rotate-pages` fails with "Error opening data file …/osd.traineddata".
+  # The disabled test OCRs Arabic and asserts the text comes back; without `ara` data it gets garbage and
+  # fails the build. The stock ocrmypdf (all languages) passes it.
   documents = let
     tesseract' = tesseract.override { enableLanguages = [ "kor" "eng" "osd" ]; };
   in [
     pandoc
-    (ocrmypdf.override { tesseract = tesseract'; })
+    ((ocrmypdf.override { tesseract = tesseract'; }).overridePythonAttrs (old: {
+      disabledTests = (old.disabledTests or [ ]) ++ [ "test_render_multilingual_hocr_basic" ];
+    }))
     tesseract'
 
     # Linux 판은 PNG 내보내기용 playwright 브라우저까지 끌어와 1.3 GiB 라 core 에 안 둔다

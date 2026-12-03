@@ -17,6 +17,20 @@ include 를 `<fmt/format.h>` 로 바꾸면 된다. 이 오버레이로 kcat 을 
 **지우는 조건:** nixpkgs 의 avro-cpp 가 이 include 를 고치거나 1.12.1 이상으로 올라가 헤더가 바뀌면 `--replace-fail` 이
 빌드를 멈춘다. 그때 이 파일을 지우고 kcat 이 빌드되는지 본다.
 
+## hadolint-jailbreak — hadolint 의 Haskell 의존성 상한을 푼다
+
+hadolint 는 configure 에서 Cabal-8010("missing or private dependencies")으로 멈춘다. 의존성 두 개가 nixpkgs 의
+GHC 9.12 에 들어 있는 부트 패키지 버전을 상한으로 막기 때문이다.
+
+- `spdx` 1.1.0.1 — Cabal-syntax 범위가 3.12 와 3.16 만 받고 3.14 를 건너뛴다. GHC 9.12 의 Cabal 은 3.14 다.
+- `language-docker` 16 — `time <1.14` 인데 GHC 9.12 는 time 1.14 를 싣는다.
+
+spdx 만 `Cabal-syntax_3_16_1_0` 으로 돌리는 방법은 안 된다. hadolint 가 Cabal(→ Cabal-syntax 3.14)도 끌어와 한 빌드에
+Cabal-syntax 가 두 벌 들어가고, Cabal 이 "depends on multiple versions" 경고로 configure 를 abort 한다. 그래서 두 패키지
+모두 `doJailbreak` 로 상한만 푼다. 이렇게 빌드한 hadolint 2.15.1 이 Dockerfile 을 정상적으로 린트하는 것까지 확인했다.
+
+**지우는 조건:** 이 파일을 빼고 `nix build .#darwinConfigurations.<host>.pkgs.hadolint` 가 되면 지운다.
+
 ## onlyoffice-batang-alias — macOS OnlyOffice 의 한글이 한자로 깨지는 것
 
 **증상.** macOS 의 OnlyOffice 에서 한글이 한자로 깨진다 — "테스트" 가 "埕瞻珚" 로. Arial·Calibri 처럼 한글이 없는

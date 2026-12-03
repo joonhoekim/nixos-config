@@ -4,19 +4,6 @@
 읽어 모든 호스트(macOS 포함)에 적용한다 — 등록 규칙은 `overlays/README.md`. 이 문서는 오버레이마다 무엇을 고치는지,
 왜 그 방법인지, 언제 지우는지를 적는다. 오버레이는 상류가 고치면 지워야 하는 임시 수선이라 **지우는 조건**이 핵심이다.
 
-## avro-cpp-fmt12 — avro-cpp 헤더를 fmt 12 에 맞춘다
-
-kcat(Kafka CLI) 때문에 둔다. `avro/Exception.hh` 는 `<fmt/core.h>` 만 include 하고 `fmt::format` 을 부른다. fmt 11
-까지는 core.h 가 format 을 끌어왔지만 fmt 12 의 core.h 는 base.h 만 싣는다. avro-cpp 자체는 빌드되지만 이 헤더를 쓰는
-쪽이 깨진다 — modules/shared/packages.nix 의 kcat → libserdes 가 "no member named 'format' in namespace 'fmt'" 로 멈춘다
-(darwin 에서 확인, linux 도 캐시에 libserdes 가 없다).
-
-include 를 `<fmt/format.h>` 로 바꾸면 된다. 이 오버레이로 kcat 을 빌드해 `kcat -V` 가 Avro 지원을 포함해 뜨는 것까지
-확인했다.
-
-**지우는 조건:** nixpkgs 의 avro-cpp 가 이 include 를 고치거나 1.12.1 이상으로 올라가 헤더가 바뀌면 `--replace-fail` 이
-빌드를 멈춘다. 그때 이 파일을 지우고 kcat 이 빌드되는지 본다.
-
 ## hadolint-jailbreak — hadolint 의 Haskell 의존성 상한을 푼다
 
 hadolint 는 configure 에서 Cabal-8010("missing or private dependencies")으로 멈춘다. 의존성 두 개가 nixpkgs 의

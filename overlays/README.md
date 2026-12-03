@@ -18,8 +18,6 @@
 - `redisinsight-electron.nix` — EOL 로 insecure 가 된 electron 41 대신 43 으로,
   better-sqlite3 가 abort 하는 node 24 대신 26 으로 redisinsight 를 빌드한다.
   nixpkgs PR #555140 이 병합되면 평가 에러가 나므로 그때 지운다.
-- `avro-cpp-fmt12.nix` — avro-cpp 헤더의 fmt include 를 fmt 12 에 맞게 고쳐 kcat 빌드를
-  살린다. avro-cpp 헤더가 바뀌면 `--replace-fail` 로 빌드가 멈추므로 그때 지운다.
 - `hadolint-jailbreak.nix` — hadolint 의 의존성(spdx·language-docker)이 GHC 9.12 의
   부트 패키지 버전을 상한으로 막는 것을 푼다. 빼고도 hadolint 가 빌드되면 지운다.
 
